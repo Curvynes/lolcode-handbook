@@ -1,0 +1,668 @@
+{
+  "metadata": {
+    "specVersion": "1.2",
+    "language": "LOLCODE",
+    "creator": "Adam Lindsay (2007)",
+    "interpreter": {
+      "name": "lci",
+      "author": "Justin J. Meza",
+      "repository": "https://github.com/justinmeza/lci",
+      "targetSpec": "1.2 (with 1.3 and future branch extensions)"
+    },
+    "sources": [
+      {
+        "label": "justinmeza/lci (GitHub)",
+        "url": "https://github.com/justinmeza/lci"
+      },
+      {
+        "label": "TutorialsPoint LOLCODE Quick Guide",
+        "url": "https://www.tutorialspoint.com/lolcode/lolcode_quick_guide.htm"
+      },
+      {
+        "label": "TutorialsPoint LOLCODE Tutorial (PDF)",
+        "url": "https://www.tutorialspoint.com/lolcode/lolcode_tutorial.pdf"
+      },
+      {
+        "label": "Wikipedia: LOLCODE",
+        "url": "https://en.wikipedia.org/wiki/LOLCODE"
+      }
+    ]
+  },
+  "types": {
+    "NOOB": {
+      "status": "1.2-core",
+      "description": "Untyped / uninitialized value. Default type of any variable declared with `I HAS A <var>` without `ITZ`.",
+      "defaultLiteral": null,
+      "literals": [],
+      "truthiness": "FAIL",
+      "casting": {
+        "NOOB": "NOOB",
+        "TROOF": "FAIL (both implicit and explicit)",
+        "NUMBR": "0 (explicit MAEK/IS NOW A only; implicit cast errors)",
+        "NUMBAR": "0.0 (explicit MAEK/IS NOW A only; implicit cast errors)",
+        "YARN": "\"\" (explicit MAEK/IS NOW A only; implicit cast errors)"
+      }
+    },
+    "TROOF": {
+      "status": "1.2-core",
+      "description": "Boolean truth value.",
+      "defaultLiteral": "FAIL",
+      "literals": ["WIN", "FAIL"],
+      "truthiness": "WIN -> WIN, FAIL -> FAIL",
+      "casting": {
+        "NOOB": "Not applicable (cannot cast back to NOOB via MAEK unless assigned NOOB)",
+        "TROOF": "Identity (WIN or FAIL)",
+        "NUMBR": "WIN -> 1, FAIL -> 0",
+        "NUMBAR": "WIN -> 1.0, FAIL -> 0.0",
+        "YARN": "WIN -> \"WIN\", FAIL -> \"\" or \"FAIL\" (implementation-defined; in lci WIN->\"WIN\", FAIL->\"\"; explicit TROOF->YARN produces \"WIN\"/\"FAIL\" in some specs)"
+      }
+    },
+    "NUMBR": {
+      "status": "1.2-core",
+      "description": "Signed integer type (contiguous digits with optional leading hyphen `-`).",
+      "defaultLiteral": "0",
+      "literals": ["0", "42", "-7"],
+      "truthiness": "0 -> FAIL; any non-zero integer -> WIN",
+      "casting": {
+        "TROOF": "0 -> FAIL, non-zero -> WIN",
+        "NUMBR": "Identity",
+        "NUMBAR": "Integer value promoted to floating-point",
+        "YARN": "Decimal string representation (e.g. \"42\", \"-7\")"
+      }
+    },
+    "NUMBAR": {
+      "status": "1.2-core",
+      "description": "Floating-point number (digits with single decimal point `.` and optional leading `-`).",
+      "defaultLiteral": "0.0",
+      "literals": ["0.0", "3.14", "-0.5"],
+      "truthiness": "0.0 -> FAIL; any non-zero float -> WIN",
+      "casting": {
+        "TROOF": "0.0 -> FAIL, non-zero -> WIN",
+        "NUMBR": "Truncated toward zero (decimal portion dropped, e.g. 3.9 -> 3)",
+        "NUMBAR": "Identity",
+        "YARN": "Decimal string truncated/formatted to 2 decimal places by default in 1.2 spec"
+      }
+    },
+    "YARN": {
+      "status": "1.2-core",
+      "description": "Double-quoted string literal supporting colon (`:`) escape and interpolation sequences.",
+      "defaultLiteral": "\"\"",
+      "literals": ["\"\"", "\"HAI WORLD!\""],
+      "truthiness": "\"\" (empty string) -> FAIL; any non-empty string -> WIN",
+      "casting": {
+        "TROOF": "\"\" -> FAIL, non-empty -> WIN",
+        "NUMBR": "Parses unquoted integer characters; errors if non-numeric characters (except leading `-`) are present",
+        "NUMBAR": "Parses unquoted floating-point characters; errors if invalid float syntax",
+        "YARN": "Identity"
+      }
+    },
+    "BUKKIT": {
+      "status": "non-1.2-extension (reserved in 1.2; introduced in 1.3 / lci future)",
+      "description": "Associative array / object container holding named or indexed slots accessed with `'Z` and `SRS`. Reserved in 1.2 spec; implemented in 1.3 drafts and lci `future` branch.",
+      "defaultLiteral": "empty BUKKIT",
+      "literals": ["O HAI IM ... KTHX (1.3)"],
+      "truthiness": "Empty BUKKIT -> FAIL; non-empty BUKKIT -> WIN",
+      "casting": {
+        "TROOF": "Empty -> FAIL, non-empty -> WIN"
+      }
+    }
+  },
+  "keywords": {
+    "HAI": {
+      "category": "program-structure",
+      "syntax": "HAI [version]",
+      "description": "Opens a LOLCODE program and optionally declares the target spec version (e.g., `HAI 1.2`).",
+      "docSlug": "reference/syntax-and-structure",
+      "anchor": "hai"
+    },
+    "KTHXBYE": {
+      "category": "program-structure",
+      "syntax": "KTHXBYE",
+      "description": "Closes a LOLCODE program.",
+      "docSlug": "reference/syntax-and-structure",
+      "anchor": "kthxbye"
+    },
+    "CAN HAS": {
+      "category": "library",
+      "syntax": "CAN HAS <library>?",
+      "description": "Requests a standard library (e.g., `CAN HAS STDIO?`). Ignored as a no-op in core 1.2 lci; loads namespace slots in lci future/1.4.",
+      "docSlug": "reference/syntax-and-structure",
+      "anchor": "can-has-library-imports"
+    },
+    "BTW": {
+      "category": "comment",
+      "syntax": "BTW <text>",
+      "description": "Single-line comment extending to the end of the line.",
+      "docSlug": "reference/syntax-and-structure",
+      "anchor": "btw"
+    },
+    "OBTW": {
+      "category": "comment",
+      "syntax": "OBTW ... TLDR",
+      "description": "Starts a multi-line block comment, terminated by `TLDR`.",
+      "docSlug": "reference/syntax-and-structure",
+      "anchor": "obtw-and-tldr"
+    },
+    "TLDR": {
+      "category": "comment",
+      "syntax": "OBTW ... TLDR",
+      "description": "Ends a multi-line block comment opened by `OBTW`.",
+      "docSlug": "reference/syntax-and-structure",
+      "anchor": "obtw-and-tldr"
+    },
+    "I HAS A": {
+      "category": "variable",
+      "syntax": "I HAS A <identifier> [ITZ <expr> | ITZ A <type>]",
+      "description": "Declares a variable in the current scope. Defaults to `NOOB` unless initialized with `ITZ` or `ITZ A`.",
+      "docSlug": "reference/variables-and-scope",
+      "anchor": "i-has-a-and-itz"
+    },
+    "ITZ": {
+      "category": "variable",
+      "syntax": "I HAS A <identifier> ITZ <expr>",
+      "description": "Initializes a variable at declaration time with an expression value.",
+      "docSlug": "reference/variables-and-scope",
+      "anchor": "i-has-a-and-itz"
+    },
+    "ITZ A": {
+      "category": "variable",
+      "syntax": "I HAS A <identifier> ITZ A <type>",
+      "description": "Declares and initializes a variable to the zero/default value of the given type.",
+      "docSlug": "reference/variables-and-scope",
+      "anchor": "itz-a"
+    },
+    "R": {
+      "category": "variable",
+      "syntax": "<identifier> R <expr>",
+      "description": "Reassigns an already-declared variable to a new expression value.",
+      "docSlug": "reference/variables-and-scope",
+      "anchor": "r-assignment"
+    },
+    "IT": {
+      "category": "variable",
+      "syntax": "IT",
+      "description": "Implicit local variable storing the value of the most recently evaluated standalone expression.",
+      "docSlug": "reference/variables-and-scope",
+      "anchor": "the-implicit-it-variable"
+    },
+    "MAEK": {
+      "category": "casting",
+      "syntax": "MAEK <expr> [A] <type>",
+      "description": "Explicitly casts an expression's value to `<type>` without mutating the source variable.",
+      "docSlug": "reference/types-and-casting",
+      "anchor": "explicit-casting-with-maek"
+    },
+    "IS NOW A": {
+      "category": "casting",
+      "syntax": "<identifier> IS NOW A <type>",
+      "description": "Casts an existing variable in place to `<type>` (equivalent to `<var> R MAEK <var> A <type>`).",
+      "docSlug": "reference/types-and-casting",
+      "anchor": "in-place-casting-with-is-now-a"
+    },
+    "VISIBLE": {
+      "category": "io",
+      "syntax": "VISIBLE <expr> [[AN] <expr> ...] [!]",
+      "description": "Casts arguments to YARN, concatenates them, and writes to stdout with a trailing newline unless suppressed with `!`.",
+      "docSlug": "reference/io-and-strings",
+      "anchor": "visible-output"
+    },
+    "GIMMEH": {
+      "category": "io",
+      "syntax": "GIMMEH <identifier>",
+      "description": "Reads one line from stdin (excluding trailing newline) as a `YARN` into `<identifier>`.",
+      "docSlug": "reference/io-and-strings",
+      "anchor": "gimmeh-input"
+    },
+    "SMOOSH": {
+      "category": "string",
+      "syntax": "SMOOSH <expr> [[AN] <expr> ...] [MKAY]",
+      "description": "Variadic string concatenation operator; casts each operand to `YARN` and joins them.",
+      "docSlug": "reference/io-and-strings",
+      "anchor": "smoosh-concatenation"
+    },
+    "O RLY?": {
+      "category": "control-flow",
+      "syntax": "O RLY? ... YA RLY ... [MEBBE ...] [NO WAI ...] OIC",
+      "description": "Begins an if/else conditional block testing the truthiness of `IT`.",
+      "docSlug": "reference/control-flow",
+      "anchor": "o-rly"
+    },
+    "YA RLY": {
+      "category": "control-flow",
+      "syntax": "YA RLY <block>",
+      "description": "True branch executed when `IT` evaluates to `WIN`.",
+      "docSlug": "reference/control-flow",
+      "anchor": "ya-rly"
+    },
+    "MEBBE": {
+      "category": "control-flow",
+      "syntax": "MEBBE <expr> <block>",
+      "description": "Optional else-if branch evaluated if earlier branches were `FAIL`.",
+      "docSlug": "reference/control-flow",
+      "anchor": "mebbe"
+    },
+    "NO WAI": {
+      "category": "control-flow",
+      "syntax": "NO WAI <block>",
+      "description": "Optional else branch executed when `YA RLY` and all `MEBBE` branches fail.",
+      "docSlug": "reference/control-flow",
+      "anchor": "no-wai"
+    },
+    "OIC": {
+      "category": "control-flow",
+      "syntax": "OIC",
+      "description": "Terminates an `O RLY?` conditional or `WTF?` switch block.",
+      "docSlug": "reference/control-flow",
+      "anchor": "oic"
+    },
+    "WTF?": {
+      "category": "control-flow",
+      "syntax": "WTF? (OMG <literal> <block>)+ [OMGWTF <block>] OIC",
+      "description": "Begins a switch statement comparing `IT` against literal `OMG` cases (fall-through unless `GTFO` is executed).",
+      "docSlug": "reference/control-flow",
+      "anchor": "wtf"
+    },
+    "OMG": {
+      "category": "control-flow",
+      "syntax": "OMG <literal>",
+      "description": "Case label inside `WTF?`; must be a literal value (`NUMBR`, `NUMBAR`, `YARN`, or `TROOF`).",
+      "docSlug": "reference/control-flow",
+      "anchor": "omg"
+    },
+    "OMGWTF": {
+      "category": "control-flow",
+      "syntax": "OMGWTF",
+      "description": "Default branch inside `WTF?` executed if no `OMG` literal matches `IT`.",
+      "docSlug": "reference/control-flow",
+      "anchor": "omgwtf"
+    },
+    "GTFO": {
+      "category": "control-flow",
+      "syntax": "GTFO",
+      "description": "Breaks out of `WTF?` case or `IM IN YR` loop, or returns `NOOB` early from a `HOW IZ I` function.",
+      "docSlug": "reference/control-flow",
+      "anchor": "gtfo"
+    },
+    "IM IN YR": {
+      "category": "loop",
+      "syntax": "IM IN YR <label> [<operation> YR <var> [(TIL|WILE) <expr>]]",
+      "description": "Starts a named loop block with optional unary updater (`UPPIN`, `NERFIN`, or function) and termination guard.",
+      "docSlug": "reference/loops",
+      "anchor": "im-in-yr-and-im-outta-yr"
+    },
+    "IM OUTTA YR": {
+      "category": "loop",
+      "syntax": "IM OUTTA YR <label>",
+      "description": "Ends the matching `IM IN YR <label>` loop block.",
+      "docSlug": "reference/loops",
+      "anchor": "im-in-yr-and-im-outta-yr"
+    },
+    "UPPIN": {
+      "category": "loop",
+      "syntax": "UPPIN YR <var>",
+      "description": "Built-in loop updater that increments `<var>` by 1 after each iteration.",
+      "docSlug": "reference/loops",
+      "anchor": "uppin-and-nerfin"
+    },
+    "NERFIN": {
+      "category": "loop",
+      "syntax": "NERFIN YR <var>",
+      "description": "Built-in loop updater that decrements `<var>` by 1 after each iteration.",
+      "docSlug": "reference/loops",
+      "anchor": "uppin-and-nerfin"
+    },
+    "TIL": {
+      "category": "loop",
+      "syntax": "TIL <expr>",
+      "description": "Loop guard that terminates the loop when `<expr>` evaluates to `WIN`.",
+      "docSlug": "reference/loops",
+      "anchor": "til-and-wile-guards"
+    },
+    "WILE": {
+      "category": "loop",
+      "syntax": "WILE <expr>",
+      "description": "Loop guard that continues iterating while `<expr>` evaluates to `WIN`.",
+      "docSlug": "reference/loops",
+      "anchor": "til-and-wile-guards"
+    },
+    "HOW IZ I": {
+      "category": "function",
+      "syntax": "HOW IZ I <name> [YR <arg1> [AN YR <arg2> ...]]",
+      "description": "Defines a function with zero or more `YR`-prefixed parameters.",
+      "docSlug": "reference/functions",
+      "anchor": "defining-functions-how-iz-i"
+    },
+    "IF U SAY SO": {
+      "category": "function",
+      "syntax": "IF U SAY SO",
+      "description": "Terminates a `HOW IZ I` function definition.",
+      "docSlug": "reference/functions",
+      "anchor": "if-u-say-so"
+    },
+    "FOUND YR": {
+      "category": "function",
+      "syntax": "FOUND YR <expr>",
+      "description": "Returns `<expr>` immediately from a function.",
+      "docSlug": "reference/functions",
+      "anchor": "returning-values-found-yr-and-gtfo"
+    },
+    "I IZ": {
+      "category": "function",
+      "syntax": "I IZ <name> [YR <arg1> [AN YR <arg2> ...]] MKAY",
+      "description": "Calls a function and evaluates to its return value.",
+      "docSlug": "reference/functions",
+      "anchor": "calling-functions-i-iz"
+    },
+    "AN": {
+      "category": "delimiter",
+      "syntax": "<op> <x> AN <y>",
+      "description": "Conjunction keyword separating operands in expressions (and optionally `VISIBLE`/`SMOOSH`/`ALL OF`/`ANY OF`).",
+      "docSlug": "reference/operators",
+      "anchor": "prefix-notation-and-an"
+    },
+    "MKAY": {
+      "category": "delimiter",
+      "syntax": "... MKAY",
+      "description": "Closes infinite-arity operations (`ALL OF`, `ANY OF`, `SMOOSH`) and `I IZ` function calls; optional at end of line.",
+      "docSlug": "reference/operators",
+      "anchor": "variadic-operators-and-mkay"
+    }
+  },
+  "operators": {
+    "arithmetic": [
+      {
+        "name": "SUM OF",
+        "syntax": "SUM OF <x> AN <y>",
+        "arity": 2,
+        "variadic": false,
+        "operandTypes": ["NUMBR", "NUMBAR"],
+        "returnType": "NUMBR if both operands are NUMBR; NUMBAR if either is NUMBAR",
+        "description": "Addition (x + y).",
+        "docSlug": "reference/operators"
+      },
+      {
+        "name": "DIFF OF",
+        "syntax": "DIFF OF <x> AN <y>",
+        "arity": 2,
+        "variadic": false,
+        "operandTypes": ["NUMBR", "NUMBAR"],
+        "returnType": "NUMBR or NUMBAR",
+        "description": "Subtraction (x - y).",
+        "docSlug": "reference/operators"
+      },
+      {
+        "name": "PRODUKT OF",
+        "syntax": "PRODUKT OF <x> AN <y>",
+        "arity": 2,
+        "variadic": false,
+        "operandTypes": ["NUMBR", "NUMBAR"],
+        "returnType": "NUMBR or NUMBAR",
+        "description": "Multiplication (x * y).",
+        "docSlug": "reference/operators"
+      },
+      {
+        "name": "QUOSHUNT OF",
+        "syntax": "QUOSHUNT OF <x> AN <y>",
+        "arity": 2,
+        "variadic": false,
+        "operandTypes": ["NUMBR", "NUMBAR"],
+        "returnType": "NUMBR (integer division if both NUMBR) or NUMBAR",
+        "description": "Division (x / y). Integer division truncates when both operands are NUMBR.",
+        "docSlug": "reference/operators"
+      },
+      {
+        "name": "MOD OF",
+        "syntax": "MOD OF <x> AN <y>",
+        "arity": 2,
+        "variadic": false,
+        "operandTypes": ["NUMBR", "NUMBAR"],
+        "returnType": "NUMBR or NUMBAR",
+        "description": "Modulo / remainder (x % y).",
+        "docSlug": "reference/operators"
+      },
+      {
+        "name": "BIGGR OF",
+        "syntax": "BIGGR OF <x> AN <y>",
+        "arity": 2,
+        "variadic": false,
+        "operandTypes": ["NUMBR", "NUMBAR"],
+        "returnType": "NUMBR or NUMBAR",
+        "description": "Maximum of x and y.",
+        "docSlug": "reference/operators"
+      },
+      {
+        "name": "SMALLR OF",
+        "syntax": "SMALLR OF <x> AN <y>",
+        "arity": 2,
+        "variadic": false,
+        "operandTypes": ["NUMBR", "NUMBAR"],
+        "returnType": "NUMBR or NUMBAR",
+        "description": "Minimum of x and y.",
+        "docSlug": "reference/operators"
+      }
+    ],
+    "boolean": [
+      {
+        "name": "BOTH OF",
+        "syntax": "BOTH OF <x> AN <y>",
+        "arity": 2,
+        "variadic": false,
+        "operandTypes": ["TROOF (implicit cast)"],
+        "returnType": "TROOF",
+        "description": "Logical AND of two values.",
+        "docSlug": "reference/operators"
+      },
+      {
+        "name": "EITHER OF",
+        "syntax": "EITHER OF <x> AN <y>",
+        "arity": 2,
+        "variadic": false,
+        "operandTypes": ["TROOF (implicit cast)"],
+        "returnType": "TROOF",
+        "description": "Logical OR of two values.",
+        "docSlug": "reference/operators"
+      },
+      {
+        "name": "WON OF",
+        "syntax": "WON OF <x> AN <y>",
+        "arity": 2,
+        "variadic": false,
+        "operandTypes": ["TROOF (implicit cast)"],
+        "returnType": "TROOF",
+        "description": "Logical XOR (exclusive OR) of two values.",
+        "docSlug": "reference/operators"
+      },
+      {
+        "name": "NOT",
+        "syntax": "NOT <x>",
+        "arity": 1,
+        "variadic": false,
+        "operandTypes": ["TROOF (implicit cast)"],
+        "returnType": "TROOF",
+        "description": "Unary logical negation.",
+        "docSlug": "reference/operators"
+      },
+      {
+        "name": "ALL OF",
+        "syntax": "ALL OF <x> [AN <y> ...] [MKAY]",
+        "arity": "1..N",
+        "variadic": true,
+        "requiresMkay": "Required when nested or followed on same line; optional at EOL",
+        "operandTypes": ["TROOF (implicit cast)"],
+        "returnType": "TROOF",
+        "description": "Infinite-arity logical AND; cannot be directly nested inside ALL OF or ANY OF without intermediate storage in some parsers.",
+        "docSlug": "reference/operators"
+      },
+      {
+        "name": "ANY OF",
+        "syntax": "ANY OF <x> [AN <y> ...] [MKAY]",
+        "arity": "1..N",
+        "variadic": true,
+        "requiresMkay": "Required when nested or followed on same line; optional at EOL",
+        "operandTypes": ["TROOF (implicit cast)"],
+        "returnType": "TROOF",
+        "description": "Infinite-arity logical OR.",
+        "docSlug": "reference/operators"
+      }
+    ],
+    "comparison": [
+      {
+        "name": "BOTH SAEM",
+        "syntax": "BOTH SAEM <x> AN <y>",
+        "arity": 2,
+        "variadic": false,
+        "operandTypes": ["ANY (no implicit numeric/string auto-cast)"],
+        "returnType": "TROOF",
+        "description": "Equality (x == y). NUMBR and NUMBAR compare numerically (3 == 3.0 is WIN), but YARN \"3\" != NUMBR 3.",
+        "docSlug": "reference/operators"
+      },
+      {
+        "name": "DIFFRINT",
+        "syntax": "DIFFRINT <x> AN <y>",
+        "arity": 2,
+        "variadic": false,
+        "operandTypes": ["ANY"],
+        "returnType": "TROOF",
+        "description": "Inequality (x != y). Note: relational operators (> and <) are composed with BIGGR OF / SMALLR OF and BOTH SAEM / DIFFRINT.",
+        "docSlug": "reference/operators"
+      }
+    ],
+    "string": [
+      {
+        "name": "SMOOSH",
+        "syntax": "SMOOSH <expr> [[AN] <expr> ...] [MKAY]",
+        "arity": "1..N",
+        "variadic": true,
+        "requiresMkay": "Optional at end of line; required if followed by more tokens",
+        "operandTypes": ["YARN (operands implicitly cast to YARN)"],
+        "returnType": "YARN",
+        "description": "Infinite-arity string concatenation.",
+        "docSlug": "reference/io-and-strings"
+      }
+    ]
+  },
+  "escapes": [
+    {
+      "sequence": ":)",
+      "meaning": "Newline (\\n)",
+      "notes": "Line feed character"
+    },
+    {
+      "sequence": ":>",
+      "meaning": "Tab (\\t)",
+      "notes": "Horizontal tab character"
+    },
+    {
+      "sequence": ":o",
+      "meaning": "Bell / Beep (\\g / \\a)",
+      "notes": "ASCII bell (0x07)"
+    },
+    {
+      "sequence": ":\"",
+      "meaning": "Literal double quote (\")",
+      "notes": "Escapes the YARN string delimiter"
+    },
+    {
+      "sequence": "::",
+      "meaning": "Literal colon (:)",
+      "notes": "Escapes the escape prefix character itself"
+    },
+    {
+      "sequence": ":(hex)",
+      "meaning": "Unicode code point by hexadecimal value",
+      "notes": "For example `:(263A)` for Unicode U+263A"
+    },
+    {
+      "sequence": ":[name]",
+      "meaning": "Unicode character by normative uppercase name",
+      "notes": "For example `:[THAI DIGIT FIVE]` or `:[LATIN SMALL LETTER A]`"
+    },
+    {
+      "sequence": ":{var}",
+      "meaning": "Variable interpolation",
+      "notes": "Evaluates `<var>` in current scope and casts its value to YARN inline"
+    }
+  ],
+  "grammar": {
+    "notation": "EBNF",
+    "productions": [
+      "program        ::= 'HAI' [version] sep { statement sep } 'KTHXBYE' [sep] ;",
+      "sep            ::= NEWLINE | ',' ;",
+      "statement      ::= 'CAN' 'HAS' IDENT '?'",
+      "                 | 'I' 'HAS' 'A' IDENT [ 'ITZ' expr | 'ITZ' 'A' type ]",
+      "                 | IDENT 'R' expr",
+      "                 | IDENT 'IS' 'NOW' 'A' type",
+      "                 | 'VISIBLE' expr { [ 'AN' ] expr } [ '!' ]",
+      "                 | 'GIMMEH' IDENT",
+      "                 | if_stmt",
+      "                 | switch_stmt",
+      "                 | loop_stmt",
+      "                 | func_def",
+      "                 | 'FOUND' 'YR' expr",
+      "                 | 'GTFO'",
+      "                 | expr ;",
+      "if_stmt        ::= 'O' 'RLY?' sep 'YA' 'RLY' sep { statement sep } { 'MEBBE' expr sep { statement sep } } [ 'NO' 'WAI' sep { statement sep } ] 'OIC' ;",
+      "switch_stmt    ::= 'WTF?' sep { 'OMG' literal sep { statement sep } } [ 'OMGWTF' sep { statement sep } ] 'OIC' ;",
+      "loop_stmt      ::= 'IM' 'IN' 'YR' IDENT [ ( 'UPPIN' | 'NERFIN' | IDENT ) 'YR' IDENT [ ( 'TIL' | 'WILE' ) expr ] ] sep { statement sep } 'IM' 'OUTTA' 'YR' IDENT ;",
+      "func_def       ::= 'HOW' 'IZ' 'I' IDENT [ 'YR' IDENT { 'AN' 'YR' IDENT } ] sep { statement sep } 'IF' 'U' 'SAY' 'SO' ;",
+      "expr           ::= literal | IDENT | cast_expr | unary_op | binary_op | variadic_op | func_call ;",
+      "cast_expr      ::= 'MAEK' expr [ 'A' ] type ;",
+      "unary_op       ::= 'NOT' expr ;",
+      "binary_op      ::= (('SUM'|'DIFF'|'PRODUKT'|'QUOSHUNT'|'MOD'|'BIGGR'|'SMALLR'|'BOTH'|'EITHER'|'WON') 'OF' | 'BOTH' 'SAEM' | 'DIFFRINT') expr 'AN' expr ;",
+      "variadic_op    ::= ('ALL' 'OF' | 'ANY' 'OF' | 'SMOOSH') expr { [ 'AN' ] expr } [ 'MKAY' ] ;",
+      "func_call      ::= 'I' 'IZ' IDENT [ 'YR' expr { 'AN' 'YR' expr } ] [ 'MKAY' ] ;",
+      "type           ::= 'NOOB' | 'TROOF' | 'NUMBR' | 'NUMBAR' | 'YARN' ;",
+      "literal        ::= NUMBR | NUMBAR | YARN | 'WIN' | 'FAIL' ;"
+    ]
+  },
+  "lci": {
+    "build": {
+      "tool": "CMake + C compiler (ANSI C)",
+      "commands": [
+        "git clone https://github.com/justinmeza/lci.git",
+        "cd lci",
+        "cmake .",
+        "make && sudo make install",
+        "ctest",
+        "make docs"
+      ],
+      "cmakeOptions": [
+        "-DPERFORM_MEM_TESTS:BOOL=ON (enable Valgrind/memory tests)"
+      ],
+      "helperScript": "./install.py (Python 3 test driver / automated installer)"
+    },
+    "cliFlags": [
+      {
+        "flag": "-h, --help",
+        "description": "Display usage information and exit"
+      },
+      {
+        "flag": "-v, --version",
+        "description": "Display lci version information and exit"
+      },
+      {
+        "flag": "<file> or -f <file>",
+        "description": "Execute a LOLCODE source file; with no file argument, enters interactive stdin mode"
+      }
+    ],
+    "architecture": [
+      "lexer.c / tokenizer.c: tokenizes LOLCODE source text and handles line continuations (`...`) and soft breaks (`,`)",
+      "parser.c: builds syntax/parse trees for LOLCODE 1.2 grammar",
+      "interpreter.c: baseline tree-walking interpreter semantics",
+      "vm.c / lulz: register-machine bytecode VM and JIT/native compilation paths for statically-known types",
+      "unicode.c: Unicode code point and normative character name resolution for `:(hex)` and `:[name]`"
+    ],
+    "quirksAndCompliance": [
+      "Strictly targets LOLCODE 1.2 specification on main/master; `HAI` without version or with `HAI 1.2` / `HAI 1.3` is parsed according to branch support.",
+      "`CAN HAS STDIO?` is accepted as a no-op in 1.2 mode (`VISIBLE` and `GIMMEH` are always built-in), whereas `lci` `future` branch binds actual library slots.",
+      "Functions (`HOW IZ I`) do NOT have access to outer/main-block variables in 1.2 (strict local scope + parameters only).",
+      "`UPPIN` / `NERFIN` loop counter variables are scoped locally to the `IM IN YR` loop header in 1.2.",
+      "In `BOTH SAEM` / `DIFFRINT`, `NUMBR` and `NUMBAR` compare numerically, but `YARN` is NOT implicitly coerced to a number for equality.",
+      "Invoking `lci` with no arguments reads from stdin interactively until EOF or `KTHXBYE`, which appears to hang if no script or pipe is passed."
+    ],
+    "futureAnd13Differences": {
+      "bukkit": "1.3 / `future` introduces `BUKKIT` objects/arrays with `'Z` slot access, `SRS` dynamic slot lookup, `O HAI IM ... KTHX`, `LIEK A` inheritance, `HOW DUZ`, and `ME'Z`.",
+      "stdlibModules": "`future` branch adds modular libraries loaded via `CAN HAS <LIB>?`: `STDIO` (`OPEN`, `LUK`, `SCRIBBEL`, `CLOSE`), `SOCKS` (DNS, TCP sockets), `STRING` (`LEN`, `AT`), and `STDLIB` C bindings."
+    }
+  }
+}

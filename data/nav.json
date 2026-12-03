@@ -1,0 +1,161 @@
+{
+  "site": {
+    "name": "lolcode",
+    "displayTitle": "LOLCODE Handbook",
+    "version": "1.2 (lci)",
+    "tagline": "Complete LOLCODE 1.2 language reference, lci interpreter guide, and machine-readable specification for humans and AI agents.",
+    "sources": [
+      {
+        "label": "justinmeza/lci (GitHub)",
+        "url": "https://github.com/justinmeza/lci"
+      },
+      {
+        "label": "TutorialsPoint LOLCODE Quick Guide",
+        "url": "https://www.tutorialspoint.com/lolcode/lolcode_quick_guide.htm"
+      },
+      {
+        "label": "TutorialsPoint LOLCODE Tutorial (PDF)",
+        "url": "https://www.tutorialspoint.com/lolcode/lolcode_tutorial.pdf"
+      },
+      {
+        "label": "Wikipedia: LOLCODE",
+        "url": "https://en.wikipedia.org/wiki/LOLCODE"
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Crate Overview",
+      "kind": "overview",
+      "items": [
+        {
+          "slug": "index",
+          "title": "LOLCODE 1.2 Handbook",
+          "kind": "overview",
+          "file": "index.md",
+          "summary": "Entry point to the LOLCODE 1.2 language specification, lci interpreter manual, and agent-readable reference."
+        }
+      ]
+    },
+    {
+      "id": "guides",
+      "title": "Guides",
+      "kind": "guide",
+      "items": [
+        {
+          "slug": "guides/quickstart",
+          "title": "Quickstart",
+          "kind": "guide",
+          "file": "guides/quickstart.md",
+          "summary": "Write and run your first LOLCODE 1.2 programs covering Hello World, variables, I/O, conditionals, and loops."
+        },
+        {
+          "slug": "guides/for-agents",
+          "title": "Guide for AI Agents",
+          "kind": "guide",
+          "file": "guides/for-agents.md",
+          "summary": "Deterministic syntax rules, pitfalls, llms.txt endpoints, and JSON spec usage for LLM code generation."
+        },
+        {
+          "slug": "guides/lci-guide",
+          "title": "Using lci (Interpreter Guide)",
+          "kind": "guide",
+          "file": "guides/lci-guide.md",
+          "summary": "Build, install, and run Justin Meza's official C interpreter (lci) with CLI flags, REPL mode, and CMake options."
+        },
+        {
+          "slug": "guides/history-and-versions",
+          "title": "History & Versions (1.0 / 1.2 / 1.3)",
+          "kind": "guide",
+          "file": "guides/history-and-versions.md",
+          "summary": "Origin by Adam Lindsay in 2007, evolution from 1.0 to 1.2 and 1.3 drafts, and notable community implementations."
+        }
+      ]
+    },
+    {
+      "id": "reference",
+      "title": "Language Reference",
+      "kind": "reference",
+      "items": [
+        {
+          "slug": "reference/syntax-and-structure",
+          "title": "Syntax & Program Structure",
+          "kind": "keyword",
+          "file": "reference/syntax-and-structure.md",
+          "summary": "HAI/KTHXBYE delimiters, CAN HAS library requests, BTW/OBTW/TLDR comments, soft breaks (,), and continuations (...)."
+        },
+        {
+          "slug": "reference/types-and-casting",
+          "title": "Types & Type Casting",
+          "kind": "type",
+          "file": "reference/types-and-casting.md",
+          "summary": "NOOB, TROOF, NUMBR, NUMBAR, and YARN primitives, truthiness rules, MAEK, IS NOW A, and the full casting matrix."
+        },
+        {
+          "slug": "reference/variables-and-scope",
+          "title": "Variables & Scope",
+          "kind": "statement",
+          "file": "reference/variables-and-scope.md",
+          "summary": "I HAS A declarations, ITZ initialization, R assignment, the implicit IT variable, and function-local scoping."
+        },
+        {
+          "slug": "reference/operators",
+          "title": "Operators & Expressions",
+          "kind": "operator",
+          "file": "reference/operators.md",
+          "summary": "Prefix (Polish) notation for arithmetic, boolean, comparison, and variadic MKAY operators using AN separators."
+        },
+        {
+          "slug": "reference/io-and-strings",
+          "title": "I/O, Strings & Escapes",
+          "kind": "statement",
+          "file": "reference/io-and-strings.md",
+          "summary": "VISIBLE output, ! newline suppression, GIMMEH input, SMOOSH concatenation, and colon escape/interpolation sequences."
+        },
+        {
+          "slug": "reference/control-flow",
+          "title": "Conditionals & Switch Flow",
+          "kind": "keyword",
+          "file": "reference/control-flow.md",
+          "summary": "IT-driven branching with O RLY?, YA RLY, MEBBE, NO WAI, OIC, and switch matching via WTF?, OMG, OMGWTF, and GTFO."
+        },
+        {
+          "slug": "reference/loops",
+          "title": "Loops & Iteration",
+          "kind": "keyword",
+          "file": "reference/loops.md",
+          "summary": "IM IN YR / IM OUTTA YR loop blocks, UPPIN and NERFIN updaters, TIL and WILE guards, and GTFO loop exits."
+        },
+        {
+          "slug": "reference/functions",
+          "title": "Functions & Returning Values",
+          "kind": "keyword",
+          "file": "reference/functions.md",
+          "summary": "HOW IZ I definitions, YR parameter passing, I IZ calls with MKAY, FOUND YR, GTFO, and implicit IT return values."
+        },
+        {
+          "slug": "reference/lci-extensions",
+          "title": "lci Quirks & 1.3/Future Extensions",
+          "kind": "reference",
+          "file": "reference/lci-extensions.md",
+          "summary": "lci 1.2 compliance nuances, lulz/bytecode VM architecture, 1.3 BUKKIT slots, and future branch STDIO/SOCKS/STRING modules."
+        }
+      ]
+    },
+    {
+      "id": "examples",
+      "title": "Examples",
+      "kind": "example",
+      "items": [
+        {
+          "slug": "examples/cookbook",
+          "title": "LOLCODE Cookbook",
+          "kind": "example",
+          "file": "examples/cookbook.md",
+          "summary": "Verified LOLCODE 1.2 programs including FizzBuzz, factorial, Fibonacci, interactive calculator, and historical 1.0 File I/O."
+        }
+      ]
+    }
+  ]
+}
