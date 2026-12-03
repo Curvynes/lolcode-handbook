@@ -236,7 +236,7 @@ export function renderPage({
     </main>
 
     <footer class="site-footer">
-      <span>${escapeHtml(displayTitle)} &middot; Spec ${escapeHtml(version)}</span>
+      <span>${escapeHtml(displayTitle)} &middot; Spec ${escapeHtml(version)} &middot; Made with AI</span>
       <span>${sourcesHtml}</span>
     </footer>
   </div>

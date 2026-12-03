@@ -2,6 +2,14 @@
 
 A rustdoc-styled, zero-dependency static documentation site and AI-agent reference for **LOLCODE 1.2** (targeting the reference [`lci`](https://github.com/justinmeza/lci) C interpreter).
 
+> **Made with AI:** This repository, its static site generator, and the LOLCODE handbook content were **made with AI**, synthesized from the cited public references (`justinmeza/lci`, TutorialsPoint LOLCODE Quick Guide & PDF, and Wikipedia).
+
+## Live Documentation
+
+- **Handbook (GitHub Pages):** https://curvynes.github.io/lolcode-handbook/
+- **Agent Index (`llms.txt`):** https://curvynes.github.io/lolcode-handbook/llms.txt
+- **Machine-Readable Spec:** https://curvynes.github.io/lolcode-handbook/api/lolcode-spec.json
+
 ## Requirements
 
 - **Node.js 24+** (uses built-in Node ESM modules only; zero npm dependencies).

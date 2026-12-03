@@ -16,6 +16,8 @@ Created by **Adam Lindsay** at Lancaster University in 2007, LOLCODE models its 
 
 > **Note:** This handbook treats **LOLCODE 1.2** as implemented by `lci` (`master`/`main`) as the canonical baseline. Pre-1.2 (`1.0`) idioms and `1.3` / `lci` `future` branch extensions (such as `BUKKIT` objects and `CAN HAS` modules) are explicitly labeled whenever discussed.
 
+> **Made with AI:** This handbook, static site generator, and machine-readable specification were **made with AI** and synthesized from the [verified sources](#verified-sources) listed below.
+
 ## Quick Example
 
 Every LOLCODE 1.2 program is delimited by `HAI 1.2` and `KTHXBYE`:
